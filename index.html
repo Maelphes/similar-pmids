@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Similar PMIDs: PubMed Similar Articles for seed PMIDs</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' role='img' aria-label='Similar PMIDs'%3E%3Crect x='1' y='1' width='62' height='62' rx='12' fill='%23000'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='4'%3E%3Cpath d='M32 32 17 17M32 32 47 17M32 32 17 47M32 32 47 47'/%3E%3Ccircle cx='32' cy='32' r='7.5' fill='%23fff'/%3E%3Ccircle cx='14' cy='14' r='4.5'/%3E%3Ccircle cx='50' cy='14' r='4.5'/%3E%3Ccircle cx='14' cy='50' r='4.5'/%3E%3Ccircle cx='50' cy='50' r='4.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* Theme: follows the system setting unless the user picks one with the sun/moon button (<html data-theme="light|dark">). */
+  :root { color-scheme: light dark; --bg:#fafaf8; --fg:#1f2328; --muted:#636c76; --card:#fff; --line:#d8dce0; --accent:#1f6feb; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#12151a; --fg:#e6e8ea; --muted:#9aa4af; --card:#1a1f26; --line:#2f3640; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#12151a; --fg:#e6e8ea; --muted:#9aa4af; --card:#1a1f26; --line:#2f3640; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  .logo { width:48px; height:48px; flex:none; }
+  .logo-dark { display:none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display:none; } :root:not([data-theme="light"]) .logo-dark { display:block; } }
+  :root[data-theme="dark"] .logo-light { display:none; } :root[data-theme="dark"] .logo-dark { display:block; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+  .top h1 { margin:0; }
+  button.icon { padding:8px; line-height:0; border-radius:8px; }
+  button.icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  label { font-weight:600; display:block; margin-bottom:4px; }
+  textarea, select, input[type=text], input[type=password] { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; }
+  textarea { min-height:150px; font-family:ui-monospace,Consolas,monospace; font-size:13px; resize:vertical; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; margin-top:12px; }
+  .row > div { flex:1 1 220px; }
+  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:inherit; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  progress { width:100%; height:10px; }
+  .stats { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0; font-weight:600; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); word-break:break-all; }
+  th { position:sticky; top:0; background:var(--card); }
+  .tablewrap { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:6px; margin-top:8px; }
+  a { color:var(--accent); }
+  details { margin-top:10px; color:var(--muted); font-size:13px; }
+  .inline { display:inline-flex; gap:6px; align-items:center; font-weight:400; margin:0; }
+  #msg { margin-top:8px; min-height:1.4em; }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  .sub2 { margin:14px 0 4px; font-weight:600; }
+  .tag { font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-right:6px; text-transform:uppercase; }
+</style>
+<script>try { var t = localStorage.getItem('similar-pmids-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<main>
+  <div class="top"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" class="logo logo-light"><g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="M32 32 12 13M32 32 52 13M32 32 12 51M32 32 52 51"/><circle cx="32" cy="32" r="8.5" fill="#000"/><circle cx="11" cy="11" r="5"/><circle cx="53" cy="11" r="5"/><circle cx="11" cy="53" r="5"/><circle cx="53" cy="53" r="5"/></g></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" class="logo logo-dark"><rect x="1" y="1" width="62" height="62" rx="12" fill="#000"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M32 32 17 17M32 32 47 17M32 32 17 47M32 32 47 47"/><circle cx="32" cy="32" r="7.5" fill="#fff"/><circle cx="14" cy="14" r="4.5"/><circle cx="50" cy="14" r="4.5"/><circle cx="14" cy="50" r="4.5"/><circle cx="50" cy="50" r="4.5"/></g></svg><span>Similar PMIDs</span></h1><button id="themeBtn" type="button" class="icon"></button></div>
+  <p class="sub" style="margin-top:-2px;font-weight:600">Find the PubMed "Similar articles" of seed PMIDs</p>
+  <p class="sub">Paste the PMIDs of your seed articles (or load a file) and get the PMIDs of the articles PubMed lists as similar to them. Everything runs in your browser; PMIDs are sent only to NCBI.</p>
+
+  <section>
+    <label for="input">Seed PMIDs</label>
+    <textarea id="input" placeholder="One PMID per line, or any text containing them. Recognised: a line with only digits, 'PMID: 123', or a PubMed link (https://pubmed.ncbi.nlm.nih.gov/123/)"></textarea>
+    <div class="actions">
+      <input type="file" id="file" accept=".txt,.csv,.tsv,.bib,.ris,.nbib,.md" hidden>
+      <button id="fileBtn" type="button">Load file…</button>
+      <button id="clearBtn" type="button">Clear</button>
+      <span id="count" class="hint"></span>
+    </div>
+    <div class="hint" id="ignored" hidden></div>
+
+    <div class="row">
+      <div>
+        <label for="max">Similar articles per seed</label>
+        <select id="max">
+          <option value="5">Top 5 (as shown on a PubMed page)</option>
+          <option value="10">Top 10</option>
+          <option value="20">Top 20</option>
+          <option value="50">Top 50</option>
+          <option value="0" selected>All that PubMed returns</option>
+        </select>
+        <div class="hint">PubMed returns up to a few hundred per seed, ranked by similarity. Changing this later needs no new requests.</div>
+      </div>
+      <div>
+        <label for="minSeeds">Similar to at least … seeds</label>
+        <input type="number" id="minSeeds" min="1" value="1" style="width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px">
+        <div class="hint">With several seeds, 2 or more keeps only articles that PubMed finds similar to more than one seed.</div>
+      </div>
+      <div>
+        <label for="email">Your email (optional, recommended)</label>
+        <input type="text" id="email" placeholder="name@example.org" autocomplete="email">
+        <div class="hint">Sent to NCBI as contact information (<code>email</code>) so they can reach you instead of blocking you. Not stored unless you tick "Remember".</div>
+      </div>
+      <div>
+        <label for="apikey">NCBI API key (optional)</label>
+        <input type="password" id="apikey" autocomplete="off">
+        <div class="hint">Free from your NCBI account. Raises the limit from 3 to 10 requests/s; this tool stays well below either.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="inline"><input type="checkbox" id="remember"> Remember email and key in this browser</label>
+    </div>
+
+    <div class="actions">
+      <button id="go" class="primary" type="button">Find similar articles</button>
+      <button id="cancel" type="button" disabled>Cancel</button>
+      <span id="plan" class="hint"></span>
+    </div>
+    <details>
+      <summary>How the Similar articles are found, and request etiquette</summary>
+      <ul>
+        <li>The tool asks NCBI's <code>elink</code> service for the <code>pubmed_pubmed</code> neighbours of each seed. These are the same "Similar articles" that PubMed shows, computed from the words in titles, abstracts and MeSH terms (see <a href="https://pubmed.ncbi.nlm.nih.gov/help/#computation-of-similar-articles" target="_blank" rel="noopener">PubMed help</a>).</li>
+        <li>Seeds are de-duplicated and sent in batches (up to 40 per request, via POST), not one request per seed.</li>
+        <li>Requests run one at a time with a pause between them, below NCBI's published limit.</li>
+        <li>Temporary errors (HTTP 429 and 5xx) are retried with increasing waits, honouring <code>Retry-After</code>. A seed whose request kept failing is reported as <b>error</b>, never as "no similar articles".</li>
+        <li>Results are cached for the session, so re-running the same list costs no further requests.</li>
+        <li>Every request identifies this tool (<code>tool=similar-pmids</code>); your email, if you enter one, is sent to NCBI.</li>
+        <li>For very large lists, NCBI asks that you run them on weekends or between 21:00 and 05:00 US Eastern time.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="results" hidden>
+    <progress id="bar" value="0" max="1"></progress>
+    <div id="msg" class="hint"></div>
+    <div class="stats">
+      <span class="ok" id="sFound"></span><span class="warn" id="sNone"></span><span class="bad" id="sErr"></span>
+    </div>
+    <div class="actions">
+      <label class="inline"><input type="checkbox" id="exclSeeds" checked> Leave out the seeds themselves</label>
+      <label class="inline"><input type="checkbox" id="sortNum"> Sort the list by PMID (default: by number of seeds, then rank)</label>
+    </div>
+    <div class="actions">
+      <button id="copyBtn" type="button">Copy PMID list</button>
+      <button id="dlList" type="button">Download PMID list (.txt)</button>
+      <button id="queryBtn" type="button">Copy as PubMed query</button>
+      <button id="dlCsv" type="button">Download table (.csv)</button>
+      <button id="dlLong" type="button">Download per seed (.csv)</button>
+      <button id="retryBtn" type="button" hidden>Retry failed</button>
+    </div>
+
+    <div class="sub2" id="mergedTitle"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>PMID</th><th class="num">Seeds</th><th class="num">Best rank</th><th>Similar to seed(s)</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="hint" id="capNote"></div>
+
+    <div class="sub2">Seeds</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed PMID</th><th class="num">Similar articles</th><th>Status</th></tr></thead>
+      <tbody id="seedBody"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+// <core>
+// ---------- Core logic (no DOM access; tested separately) ----------
+const TOOL = 'similar-pmids';
+const LINKNAME = 'pubmed_pubmed';   // PubMed "Similar articles"
+const BATCH = 40;                   // seeds per elink request
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal && signal.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+  const t = setTimeout(resolve, ms);
+  if (signal) signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
+});
+class RetryableError extends Error {}
+
+// ----- Input detection -----
+// Finds PMIDs in arbitrary text. Returns {seeds: [{key,label}] unique in first-seen order, ignored: number of DOIs/PMCIDs skipped}.
+// A bare number counts as a PMID only when it is alone on its line (5-9 digits) or labelled ("PMID: 123", PubMed link).
+function extractPmids(text) {
+  const seeds = new Map(); let ignored = new Set();
+  const add = n => { n = n.replace(/^0+/, ''); if (n && !seeds.has(n)) seeds.set(n, { key: n, label: n }); };
+  const RE = /(10\.\d{4,9}(?:\/|%2F)[^\s"'<>]+)|\b(PMC\d{1,9})\b|(?:\bPMID\b|\bPubMed(?:\s*ID)?\b)\s*[:#=]?\s*(\d{1,9})\b|pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/(\d{1,9})\b/gi;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*\d{5,9}(?:\s*[,;\s]\s*\d{5,9})*\s*[,;]?\s*$/.test(line)) { line.split(/[,;\s]+/).filter(Boolean).forEach(add); continue; }
+    for (const m of line.matchAll(RE)) {
+      if (m[1]) ignored.add('doi|' + m[1].toLowerCase());
+      else if (m[2]) ignored.add('pmcid|' + m[2].toUpperCase());
+      else add(m[3] || m[4]);
+    }
+  }
+  return { seeds: [...seeds.values()], ignored: ignored.size };
+}
+
+// ----- Polite HTTP -----
+const intervalFor = o => o.apiKey ? 150 : 400;   // NCBI: 3 requests/s, 10 with an API key
+const planRequests = (n) => Math.ceil(n / BATCH);
+async function politeRequest(ctx, url, init, parse) {
+  const MAX = 5;
+  let lastErr;
+  for (let attempt = 0; attempt < MAX; attempt++) {
+    const now = Date.now();
+    const wait = Math.max(0, ctx.nextAt - now);
+    ctx.nextAt = Math.max(now, ctx.nextAt) + ctx.interval;
+    if (wait) await sleep(wait, ctx.signal);
+    let backoff = 1500 * 2 ** attempt;
+    try {
+      const res = await fetch(url, { ...init, signal: ctx.signal });
+      if (res.status === 429 || res.status >= 500) {
+        const ra = parseInt(res.headers.get('Retry-After'), 10);
+        if (ra > 0) backoff = Math.max(backoff, ra * 1000);
+        throw new RetryableError('HTTP ' + res.status);
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await parse(res);
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      lastErr = e;
+      const retryable = e instanceof RetryableError || e instanceof TypeError; // TypeError = network failure
+      if (!retryable || attempt === MAX - 1) break;
+      ctx.onNote && ctx.onNote(`Temporary problem (${e.message}); waiting ${Math.round(backoff / 1000)} s before retrying…`);
+      await sleep(backoff, ctx.signal);
+      ctx.nextAt = Math.max(ctx.nextAt, Date.now());
+    }
+  }
+  throw lastErr;
+}
+
+// ----- NCBI elink: one request for up to BATCH seeds. Returns Map seed -> [{id, score}] (ranked, best first) -----
+async function fetchSimilar(seeds, ctx, o) {
+  const body = new URLSearchParams({ dbfrom: 'pubmed', db: 'pubmed', cmd: 'neighbor_score', linkname: LINKNAME, retmode: 'json', tool: TOOL });
+  if (o.email) body.set('email', o.email);
+  if (o.apiKey) body.set('api_key', o.apiKey);
+  for (const s of seeds) body.append('id', s);   // repeated id= gives one linkset per seed (id=1,2,3 would merge them)
+  const j = await politeRequest(ctx, 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi',
+    { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body },
+    async res => {
+      const j = await res.json();
+      if (j.error) { // NCBI sometimes reports rate limiting with HTTP 200
+        if (/rate limit/i.test(j.error)) throw new RetryableError(j.error);
+        throw new Error(j.error);
+      }
+      return j;
+    });
+  const out = new Map(seeds.map(s => [s, []]));
+  for (const ls of j.linksets || []) {
+    const seed = ls.ids && String(ls.ids[0]);
+    if (!out.has(seed)) continue;
+    const db = (ls.linksetdbs || []).find(d => d.linkname === LINKNAME);
+    const links = ((db && db.links) || []).map(l => typeof l === 'object' ? { id: String(l.id), score: +l.score || 0 } : { id: String(l), score: 0 });
+    links.sort((a, b) => b.score - a.score);       // already ranked by NCBI; stable re-sort keeps that order
+    out.set(seed, links);
+  }
+  return out;
+}
+
+// Resolve seeds [{key,label}]. Returns Map seed -> {status, links[, message]}
+// status: found | none | error | skipped. "none": NCBI returned no similar articles (PMID not in PubMed, or no neighbours computed).
+async function resolveAll(seeds, opts) {
+  const results = new Map();
+  const todo = [];
+  for (const s of seeds) {
+    const hit = opts.cache && opts.cache.get(s.key);
+    if (hit) results.set(s.key, hit); else todo.push(s.key);
+  }
+  const ctx = { signal: opts.signal, nextAt: 0, interval: intervalFor(opts), onNote: opts.onNote };
+  let done = results.size;
+  opts.onProgress && opts.onProgress(done, seeds.length, results);
+  for (let i = 0; i < todo.length; i += BATCH) {
+    const list = todo.slice(i, i + BATCH);
+    try {
+      const got = await fetchSimilar(list, ctx, opts);
+      for (const s of list) {
+        const links = got.get(s) || [];
+        const r = { status: links.length ? 'found' : 'none', links };
+        results.set(s, r);
+        opts.cache && opts.cache.set(s, r);
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        for (const s of todo.slice(i)) results.set(s, { status: 'skipped', links: [] });
+        opts.onProgress && opts.onProgress(seeds.length, seeds.length, results);
+        return results;
+      }
+      for (const s of list) results.set(s, { status: 'error', links: [], message: e.message });
+    }
+    done += list.length;
+    opts.onProgress && opts.onProgress(done, seeds.length, results);
+  }
+  return results;
+}
+
+// ----- Combine the per-seed lists -----
+// opts: {max (0 = all), exclSeeds, minSeeds, sortNum}
+// Returns [{pmid, n, bestRank, from:[{seed, rank, score}]}], ordered by number of seeds (desc), best rank, PMID (or by PMID).
+function combine(seeds, results, opts) {
+  const seedSet = new Set(seeds.map(s => s.key));
+  const by = new Map();
+  for (const s of seeds) {
+    const r = results.get(s.key);
+    if (!r || r.status !== 'found') continue;
+    const links = opts.max ? r.links.slice(0, opts.max) : r.links;
+    links.forEach((l, i) => {
+      if (opts.exclSeeds && seedSet.has(l.id)) return;
+      let e = by.get(l.id); if (!e) by.set(l.id, e = { pmid: l.id, n: 0, bestRank: Infinity, from: [] });
+      e.from.push({ seed: s.key, rank: i + 1, score: l.score }); e.n++; e.bestRank = Math.min(e.bestRank, i + 1);
+    });
+  }
+  const out = [...by.values()].filter(e => e.n >= (opts.minSeeds || 1));
+  const num = e => +e.pmid;
+  out.sort(opts.sortNum ? (a, b) => num(a) - num(b) : (a, b) => b.n - a.n || a.bestRank - b.bestRank || num(a) - num(b));
+  return out;
+}
+const csvCell = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+const toCsv = merged => 'pmid,n_seeds,best_rank,seeds\n' + merged.map(e => [e.pmid, e.n, e.bestRank, csvCell(e.from.map(f => f.seed).join(';'))].join(',')).join('\n') + (merged.length ? '\n' : '');
+// One row per (seed, similar article), restricted to the articles in `merged`, in each seed's own rank order.
+function toLongCsv(seeds, merged) {
+  const rows = [];
+  for (const e of merged) for (const f of e.from) rows.push({ seed: f.seed, rank: f.rank, pmid: e.pmid, score: f.score });
+  const order = new Map(seeds.map((s, i) => [s.key, i]));
+  rows.sort((a, b) => order.get(a.seed) - order.get(b.seed) || a.rank - b.rank);
+  return 'seed_pmid,rank,similar_pmid,score\n' + rows.map(r => [r.seed, r.rank, r.pmid, r.score].join(',')).join('\n') + (rows.length ? '\n' : '');
+}
+const toQuery = merged => merged.map(e => e.pmid + '[uid]').join(' OR ');
+// </core>
+
+// ---------- UI ----------
+if (typeof document !== 'undefined') (() => {
+  const $ = id => document.getElementById(id);
+  const cache = new Map();
+  const MAXROWS = 1000;
+  let seeds = [], results = new Map(), merged = [], controller = null;
+
+  function opts() { return { max: +$('max').value, exclSeeds: $('exclSeeds').checked, minSeeds: Math.max(1, parseInt($('minSeeds').value, 10) || 1), sortNum: $('sortNum').checked }; }
+
+  function updatePlan() {
+    const ex = extractPmids($('input').value);
+    seeds = ex.seeds;
+    const n = seeds.length;
+    $('count').textContent = n ? `${n} unique seed PMID${n === 1 ? '' : 's'}` : '';
+    $('ignored').hidden = !ex.ignored;
+    if (ex.ignored) $('ignored').innerHTML = `${ex.ignored} DOI/PMCID${ex.ignored === 1 ? ' was' : 's were'} ignored: only PMIDs can be used as seeds. <a href="https://maelphes.github.io/uid-swap/" target="_blank" rel="noopener">UID Swap</a> converts DOIs and PMCIDs to PMIDs.`;
+    const todo = seeds.filter(s => !cache.has(s.key)).length;
+    const req = planRequests(todo);
+    const secs = Math.ceil(req * intervalFor({ apiKey: $('apikey').value.trim() }) / 1000);
+    $('plan').textContent = n ? (req ? `≈ ${req} request${req === 1 ? '' : 's'}, about ${secs} s` : 'already fetched in this session, no request needed') : '';
+    $('go').disabled = !n || !!controller;
+  }
+
+  const link = (pmid) => { const a = document.createElement('a'); a.textContent = pmid; a.target = '_blank'; a.rel = 'noopener'; a.href = `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`; return a; };
+  const td = (cls, ...kids) => { const t = document.createElement('td'); if (cls) t.className = cls; t.append(...kids); return t; };
+
+  function render() {
+    const o = opts();
+    const c = { found: 0, none: 0, error: 0, skipped: 0 };
+    const sb = $('seedBody'); sb.textContent = '';
+    for (const s of seeds) {
+      const r = results.get(s.key); if (!r) continue;
+      c[r.status]++;
+      const shown = r.status === 'found' ? (o.max ? Math.min(o.max, r.links.length) : r.links.length) : '';
+      const tr = document.createElement('tr');
+      const st = td(r.status === 'found' ? 'ok' : r.status === 'error' ? 'bad' : 'warn',
+        { found: 'found', none: 'no similar articles returned (PMID not in PubMed, or none computed)', error: 'error: ' + (r.message || ''), skipped: 'skipped (cancelled)' }[r.status]);
+      tr.append(td('', link(s.key)), td('num', String(shown)), st); sb.append(tr);
+    }
+    merged = combine(seeds, results, o);
+    $('mergedTitle').textContent = `${merged.length} similar article${merged.length === 1 ? '' : 's'}`;
+    const tb = $('tbody'); tb.textContent = '';
+    const frag = document.createDocumentFragment();
+    for (const e of merged.slice(0, MAXROWS)) {
+      const tr = document.createElement('tr');
+      const from = td(''); e.from.forEach((f, i) => { if (i) from.append(', '); from.append(link(f.seed)); });
+      tr.append(td('', link(e.pmid)), td('num', String(e.n)), td('num', String(e.bestRank)), from); frag.append(tr);
+    }
+    tb.append(frag);
+    $('capNote').textContent = merged.length > MAXROWS ? `Showing the first ${MAXROWS} rows; copy and downloads contain all ${merged.length}.` : '';
+    $('sFound').textContent = `${c.found} seed${c.found === 1 ? '' : 's'} with similar articles`;
+    $('sNone').textContent = c.none ? `${c.none} without` : '';
+    $('sErr').textContent = (c.error || c.skipped) ? `${c.error} errors${c.skipped ? ', ' + c.skipped + ' skipped' : ''}` : '';
+    $('retryBtn').hidden = !(c.error || c.skipped);
+    const has = merged.length > 0;
+    for (const b of ['copyBtn', 'dlList', 'queryBtn', 'dlCsv', 'dlLong']) $(b).disabled = !has;
+  }
+
+  async function run() {
+    if (controller) return;
+    updatePlan();
+    if (!seeds.length) return;
+    controller = new AbortController();
+    $('go').disabled = true; $('cancel').disabled = false; $('results').hidden = false;
+    $('msg').textContent = 'Working…';
+    const email = $('email').value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('msg').textContent = 'That email address looks invalid; please fix or clear it.'; finish(); return; }
+    persist();
+    const t0 = Date.now();
+    results = await resolveAll(seeds, {
+      email, apiKey: $('apikey').value.trim(), cache, signal: controller.signal,
+      onNote: n => { $('msg').textContent = n; },
+      onProgress: (d, n, res) => { $('bar').max = n; $('bar').value = d; results = res; render(); $('msg').textContent = `${d} of ${n} seeds processed`; },
+    });
+    render();
+    $('msg').textContent = `Finished in ${((Date.now() - t0) / 1000).toFixed(1)} s.`;
+    finish();
+  }
+  function finish() { controller = null; $('cancel').disabled = true; updatePlan(); }
+
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const pmids = () => merged.map(e => e.pmid);
+  const copy = async (text, what) => { await navigator.clipboard.writeText(text); $('msg').textContent = what; };
+
+  function persist() {
+    try {
+      if ($('remember').checked) localStorage.setItem('similar-pmids', JSON.stringify({ email: $('email').value, key: $('apikey').value }));
+      else localStorage.removeItem('similar-pmids');
+    } catch (e) {}
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem('similar-pmids') || 'null');
+    if (s) { $('email').value = s.email || ''; $('apikey').value = s.key || ''; $('remember').checked = true; }
+  } catch (e) {}
+
+  $('input').addEventListener('input', updatePlan);
+  $('apikey').addEventListener('input', updatePlan);
+  for (const id of ['max', 'minSeeds', 'exclSeeds', 'sortNum']) $(id).addEventListener('change', () => { if (results.size) render(); });
+  $('minSeeds').addEventListener('input', () => { if (results.size) render(); });
+  $('fileBtn').onclick = () => $('file').click();
+  $('file').onchange = async e => { const f = e.target.files[0]; if (f) { $('input').value = await f.text(); updatePlan(); } e.target.value = ''; };
+  $('clearBtn').onclick = () => { $('input').value = ''; $('results').hidden = true; results = new Map(); updatePlan(); };
+  $('go').onclick = run;
+  $('retryBtn').onclick = run; // cached successes are reused; only failed/skipped seeds hit the network
+  $('cancel').onclick = () => controller && controller.abort();
+  $('copyBtn').onclick = () => copy(pmids().join('\n'), `Copied ${merged.length} PMIDs.`);
+  $('queryBtn').onclick = () => copy(toQuery(merged), `Copied a PubMed query with ${merged.length} PMIDs.`);
+  $('dlList').onclick = () => download('similar-pmids.txt', pmids().join('\n') + '\n', 'text/plain');
+  $('dlCsv').onclick = () => download('similar-pmids.csv', toCsv(merged), 'text/csv');
+  $('dlLong').onclick = () => download('similar-pmids-per-seed.csv', toLongCsv(seeds, merged), 'text/csv');
+  // Light/dark toggle: icon shows the theme you would switch to.
+  // Icons based on Lucide (sun, ISC licence) and Feather (moon, MIT licence); see THIRD_PARTY_NOTICES.md.
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => document.documentElement.dataset.theme || (mq.matches ? 'dark' : 'light');
+  function paintThemeBtn() {
+    const dark = theme() === 'dark';
+    $('themeBtn').innerHTML = dark ? SUN : MOON;
+    $('themeBtn').title = $('themeBtn').ariaLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  }
+  $('themeBtn').onclick = () => {
+    const next = theme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('similar-pmids-theme', next); } catch (e) {}
+    paintThemeBtn();
+  };
+  mq.addEventListener('change', paintThemeBtn);
+  paintThemeBtn();
+  updatePlan();
+})();
+</script>
+</body>
+</html>
