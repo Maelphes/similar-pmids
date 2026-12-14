@@ -95,6 +95,10 @@ Download `index.html` and open it in a browser, or run `python3 -m http.server 8
 
 Push the repository, then under *Settings → Pages* choose *Deploy from a branch*, branch `main`, folder `/ (root)`.
 
+## Disclaimer
+
+Similar PMIDs is an independent tool. It is **not** an NLM or NCBI tool and is not affiliated with, sponsored by or endorsed by the U.S. National Library of Medicine (NLM) or the National Center for Biotechnology Information (NCBI). It only makes use of NCBI's public E-utilities API. "PubMed" is a service of the NLM; the PMIDs and similarity rankings it returns come from NCBI and are provided as is, without any guarantee.
+
 ## Data source and terms of use
 
 * [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/) (see their usage guidelines on that page)
