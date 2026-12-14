@@ -93,7 +93,7 @@ Download `index.html` and open it in a browser, or run `python3 -m http.server 8
 
 ## Publishing on GitHub Pages
 
-Push the repository, then under *Settings → Pages* choose *Deploy from a branch*, branch `main`, folder `/ (root)`.
+Push the repository, then under *Settings → Pages* choose *Deploy from a branch*, branch `master`, folder `/ (root)`.
 
 ## Disclaimer
 
