@@ -334,7 +334,7 @@
     <section>
       <!-- Input: text box and file loader -->
       <label for="input">Seed PMIDs</label>
-      <textarea id="input" placeholder="One PMID per line, or any text containing them. Recognised: a line with only digits, 'PMID: 123', or a PubMed link (https://pubmed.ncbi.nlm.nih.gov/123/)"></textarea>
+      <textarea id="input" placeholder="One PMID per line, or any text containing them. Recognised: a line with only digits (separated by commas, spaces or OR), 'PMID: 123', 123[uid], or a PubMed link (https://pubmed.ncbi.nlm.nih.gov/123/)"></textarea>
       <div class="actions">
         <input type="file" id="file" accept=".txt,.csv,.tsv,.bib,.ris,.nbib,.md" hidden>
         <button id="fileBtn" type="button">Load file…</button>
@@ -465,13 +465,16 @@
     function extractPmids(text) {
       const seeds = new Map(); let ignored = new Set();
       const add = n => { n = n.replace(/^0+/, ''); if (n && !seeds.has(n)) seeds.set(n, { key: n, label: n }); };
-      const RE = /(10\.\d{4,9}(?:\/|%2F)[^\s"'<>]+)|\b(PMC\d{1,9})\b|(?:\bPMID\b|\bPubMed(?:\s*ID)?\b)\s*[:#=]?\s*(\d{1,9})\b|pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/(\d{1,9})\b/gi;
+      const RE = /(10\.\d{4,9}(?:\/|%2F)[^\s"'<>]+)|\b(PMC\d{1,9})\b|(?:\bPMID\b|\bPubMed(?:\s*ID)?\b)\s*[:#=]?\s*(\d{1,9})\b|pubmed(?:\.ncbi\.nlm\.nih\.gov)?\/(\d{1,9})\b|\b(\d{1,9})\s*\[(?:uid|pmid|ui|pubmed\s*id)\]/gi;
       for (const line of text.split(/\r?\n/)) {
-        if (/^\s*\d{5,9}(?:\s*[,;\s]\s*\d{5,9})*\s*[,;]?\s*$/.test(line)) { line.split(/[,;\s]+/).filter(Boolean).forEach(add); continue; }
+        // A line that is only numbers is a list of PMIDs. Separators may be commas, semicolons, spaces or OR, and
+        // brackets and [uid]/[pmid] tags are ignored, so that a PubMed query like "123[uid] OR (456[uid])" also works.
+        const flat = line.replace(/\[(?:uid|pmid|ui|pubmed\s*id)\]/gi, ' ').replace(/[()]/g, ' ').replace(/\bOR\b/gi, ' ');
+        if (/^\s*\d{5,9}(?:\s*[,;\s]\s*\d{5,9})*\s*[,;]?\s*$/.test(flat)) { flat.split(/[,;\s]+/).filter(Boolean).forEach(add); continue; }
         for (const m of line.matchAll(RE)) {
           if (m[1]) ignored.add('doi|' + m[1].toLowerCase());
           else if (m[2]) ignored.add('pmcid|' + m[2].toUpperCase());
-          else add(m[3] || m[4]);
+          else add(m[3] || m[4] || m[5]);
         }
       }
       return { seeds: [...seeds.values()], ignored: ignored.size };

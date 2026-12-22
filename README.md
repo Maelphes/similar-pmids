@@ -24,7 +24,7 @@ It is a sibling of [UID Swap](https://github.com/Maelphes/uid-swap) and shares i
 ## How to use it
 
 1. **Open the page** or open `index.html` in any modern browser.
-2. **Enter seed PMIDs**: paste them or click *Load file…*. Accepted: a line with only digits (5 to 9 digits; several may share a line, separated by commas, semicolons or spaces), `PMID: 34082712`, or a PubMed link such as `https://pubmed.ncbi.nlm.nih.gov/34082712/`. DOIs and PMCIDs are not seeds; the page tells you how many it ignored.
+2. **Enter seed PMIDs**: paste them or click *Load file…*. Accepted: a line with only digits (5 to 9 digits; several may share a line, separated by commas, semicolons, spaces or `OR`, so a list like `20094120 OR 37024227 OR 39116860` works), `PMID: 34082712`, a tagged number such as `34082712[uid]` or `34082712[pmid]` (so the output of *Copy as PubMed query* can be pasted back in), or a PubMed link such as `https://pubmed.ncbi.nlm.nih.gov/34082712/`. DOIs and PMCIDs are not seeds; the page tells you how many it ignored.
 3. **Choose options:**
    * *Similar articles per seed*: top 5, 10, 20, 50, or all that PubMed returns (usually 100 to a few hundred).
    * *Similar to at least … seeds*: keep only articles found for at least this many seeds.
@@ -84,7 +84,7 @@ Notes:
 ## Limitations
 
 * Only PubMed's own similarity (`pubmed_pubmed`) is used. Other link sets (cited by, references, "also viewed") are not included.
-* PMIDs alone on a line must have 5 to 9 digits; shorter ones need a label (`PMID: 123`), to avoid mistaking years and page numbers for PMIDs.
+* PMIDs alone on a line must have 5 to 9 digits; shorter ones need a label (`PMID: 123`) or a tag (`123[uid]`), to avoid mistaking years and page numbers for PMIDs.
 * The tool needs an internet connection and a browser that allows requests to NCBI (all current mainstream browsers do).
 
 ## Running it locally
