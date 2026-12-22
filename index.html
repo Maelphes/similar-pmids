@@ -3,6 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Content Security Policy: the page may only connect to the data services it uses, so that code injected by mistake or
+       attack could not send your input, email or API key anywhere else. Inline scripts and styles are allowed because the tool
+       is a single file. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://eutils.ncbi.nlm.nih.gov; base-uri 'none'; form-action 'none'">
   <title>Similar PMIDs: PubMed Similar Articles for seed PMIDs</title>
 
   <!-- Favicon: inline SVG data URI, so no extra file is needed -->
@@ -375,6 +380,7 @@
       <!-- Option to keep email and key in this browser -->
       <div class="actions">
         <label class="inline"><input type="checkbox" id="remember"> Remember email and key in this browser</label>
+        <span class="hint" style="margin:0">Saved unencrypted in this browser, where any page on maelphes.github.io can read it. Do not tick this on a shared computer.</span>
       </div>
 
       <!-- Run controls -->
@@ -599,15 +605,20 @@
       out.sort(opts.sortNum ? (a, b) => num(a) - num(b) : (a, b) => b.n - a.n || a.bestRank - b.bestRank || num(a) - num(b));
       return out;
     }
-    const csvCell = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    const toCsv = merged => 'pmid,n_seeds,best_rank,seeds\n' + merged.map(e => [e.pmid, e.n, e.bestRank, csvCell(e.from.map(f => f.seed).join(';'))].join(',')).join('\n') + (merged.length ? '\n' : '');
+    const csvCell = s => {
+      s = String(s);
+      // Spreadsheet programs run cells that start with = + - @ as formulas; a leading ' makes them plain text.
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const toCsv = merged => 'pmid,n_seeds,best_rank,seeds\n' + merged.map(e => [csvCell(e.pmid), e.n, e.bestRank, csvCell(e.from.map(f => f.seed).join(';'))].join(',')).join('\n') + (merged.length ? '\n' : '');
     // One row per (seed, similar article), restricted to the articles in `merged`, in each seed's own rank order.
     function toLongCsv(seeds, merged) {
       const rows = [];
       for (const e of merged) for (const f of e.from) rows.push({ seed: f.seed, rank: f.rank, pmid: e.pmid, score: f.score });
       const order = new Map(seeds.map((s, i) => [s.key, i]));
       rows.sort((a, b) => order.get(a.seed) - order.get(b.seed) || a.rank - b.rank);
-      return 'seed_pmid,rank,similar_pmid,score\n' + rows.map(r => [r.seed, r.rank, r.pmid, r.score].join(',')).join('\n') + (rows.length ? '\n' : '');
+      return 'seed_pmid,rank,similar_pmid,score\n' + rows.map(r => [csvCell(r.seed), r.rank, csvCell(r.pmid), r.score].join(',')).join('\n') + (rows.length ? '\n' : '');
     }
     const toQuery = merged => merged.map(e => e.pmid + '[uid]').join(' OR ');
     // </core>

@@ -79,10 +79,21 @@ Notes:
 
 * PMIDs are sent only to NCBI, directly from your browser.
 * There are no analytics, trackers or third-party scripts.
-* Your email and API key are kept only if you tick *Remember…*, and only in your own browser. The API key is sent as a request parameter, as NCBI's API requires.
+* Your email and API key are sent to NCBI with your requests. They are saved in your browser only if you tick *Remember…*.
+* "Remember" stores them **unencrypted** in the browser's `localStorage`. That storage is shared by every page under the same address (`maelphes.github.io`), so do not tick it on a shared computer or browser profile. The API key only affects NCBI's rate limit and can be revoked and recreated in your NCBI account.
+* Your seed PMIDs show what you are working on. They are sent to NCBI, which sees them together with your IP address. Do not use the tool with seed lists that must stay confidential.
+* GitHub Pages, which hosts the page, may log visits (including IP addresses), as any web host does.
+
+## Security
+
+* The page is one HTML file with no third-party scripts, libraries or fonts.
+* A Content Security Policy (a `<meta>` tag at the top of the file) allows the page to connect only to `eutils.ncbi.nlm.nih.gov`. Code that got into the page by mistake or attack could therefore not send your input, email or key to another server. Inline scripts are allowed because the tool is a single file, so the policy limits where data can go; it does not prevent injected code from running.
+* In the CSV downloads, a cell that starts with `=`, `+`, `-` or `@` gets a leading `'`, so a spreadsheet program shows it as text instead of running it as a formula.
+* Protect your GitHub account with two-factor authentication if you host your own copy: the code on the page is the only thing that handles your key.
 
 ## Limitations
 
+* The lists are computed suggestions, not a validated or complete search. PubMed recomputes them over time, so use them to complement a systematic search and document the date.
 * Only PubMed's own similarity (`pubmed_pubmed`) is used. Other link sets (cited by, references, "also viewed") are not included.
 * PMIDs alone on a line must have 5 to 9 digits; shorter ones need a label (`PMID: 123`) or a tag (`123[uid]`), to avoid mistaking years and page numbers for PMIDs.
 * The tool needs an internet connection and a browser that allows requests to NCBI (all current mainstream browsers do).
