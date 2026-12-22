@@ -476,7 +476,9 @@
         // A line that is only numbers is a list of PMIDs. Separators may be commas, semicolons, spaces or OR, and
         // brackets and [uid]/[pmid] tags are ignored, so that a PubMed query like "123[uid] OR (456[uid])" also works.
         const flat = line.replace(/\[(?:uid|pmid|ui|pubmed\s*id)\]/gi, ' ').replace(/[()]/g, ' ').replace(/\bOR\b/gi, ' ');
-        if (/^\s*\d{5,9}(?:\s*[,;\s]\s*\d{5,9})*\s*[,;]?\s*$/.test(flat)) { flat.split(/[,;\s]+/).filter(Boolean).forEach(add); continue; }
+        // Checked token by token (not with one big regular expression), so that odd input cannot make the browser hang.
+        const parts = flat.split(/[,;\s]+/).filter(Boolean);
+        if (parts.length && parts.every(x => /^\d{5,9}$/.test(x))) { parts.forEach(add); continue; }
         for (const m of line.matchAll(RE)) {
           if (m[1]) ignored.add('doi|' + m[1].toLowerCase());
           else if (m[2]) ignored.add('pmcid|' + m[2].toUpperCase());
